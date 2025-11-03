@@ -28,10 +28,10 @@ cd /path/to/canario/site-eminem
 docker build -t site-eminem:latest .
 ```
 
-### Build Artist B Site
+### Build Artist Akon Site
 ```bash
-cd /path/to/canario/site-artist-b
-docker build -t site-artist-b:latest .
+cd /path/to/canario/site-artist-akon
+docker build -t site-artist-akon:latest .
 ```
 
 ### Build Both Sites (from project root)
@@ -41,8 +41,8 @@ cd /path/to/canario
 # Build Eminem site
 docker build -t site-eminem:latest ./site-eminem
 
-# Build Artist B site
-docker build -t site-artist-b:latest ./site-artist-b
+# Build Artist Akon site
+docker build -t site-artist-akon:latest ./site-artist-akon
 ```
 
 ## 🚀 Running Containers
@@ -58,26 +58,26 @@ docker run -d \
   site-eminem:latest
 ```
 
-### Run Artist B Site (Port 8081)
+### Run Artist Akon Site (Port 8081)
 ```bash
 docker run -d \
-  --name artist-b-site \
+  --name artist-akon-site \
   -p 8081:80 \
   -e FEATURE_DARKMODE=false \
   -e FEATURE_FEATUREDCONTENT=true \
-  site-artist-b:latest
+  site-artist-akon:latest
 ```
 
 ## 🔄 Managing Containers
 
 ### Stop Containers
 ```bash
-docker stop eminem-site artist-b-site
+docker stop eminem-site artist-akon-site
 ```
 
 ### Remove Containers
 ```bash
-docker rm eminem-site artist-b-site
+docker rm eminem-site artist-akon-site
 ```
 
 ### View Running Containers
@@ -88,7 +88,7 @@ docker ps
 ### View Container Logs
 ```bash
 docker logs eminem-site
-docker logs artist-b-site
+docker logs artist-akon-site
 ```
 
 ### Restart with New Configuration
@@ -137,7 +137,7 @@ docker run -d \
 # Test Eminem site
 curl http://localhost:8080
 
-# Test Artist B site
+# Test Artist Akon site
 curl http://localhost:8081
 
 # From external machine (replace with your server IP)
@@ -156,7 +156,7 @@ sudo netstat -tulpn | grep :8081
 ### View container details
 ```bash
 docker inspect eminem-site
-docker inspect artist-b-site
+docker inspect artist-akon-site
 ```
 
 ### Access container shell
@@ -179,7 +179,7 @@ docker image prune -a
 Once containers are running:
 
 - **Eminem Site**: `http://YOUR_SERVER_IP:8080`
-- **Artist B Site**: `http://YOUR_SERVER_IP:8081`
+- **Artist Akon Site**: `http://YOUR_SERVER_IP:8081`
 
 Replace `YOUR_SERVER_IP` with your actual Ubuntu server IP address.
 
@@ -194,11 +194,11 @@ Save this as `deploy.sh`:
 
 echo "🏗️  Building Docker images..."
 docker build -t site-eminem:latest ./site-eminem
-docker build -t site-artist-b:latest ./site-artist-b
+docker build -t site-artist-akon:latest ./site-artist-akon
 
 echo "🧹 Cleaning up old containers..."
-docker stop eminem-site artist-b-site 2>/dev/null || true
-docker rm eminem-site artist-b-site 2>/dev/null || true
+docker stop eminem-site artist-akon-site 2>/dev/null || true
+docker rm eminem-site artist-akon-site 2>/dev/null || true
 
 echo "🚀 Starting new containers..."
 docker run -d \
@@ -210,15 +210,15 @@ docker run -d \
   site-eminem:latest
 
 docker run -d \
-  --name artist-b-site \
+  --name artist-akon-site \
   -p 8081:80 \
   -e FEATURE_DARKMODE=false \
   -e FEATURE_FEATUREDCONTENT=true \
-  site-artist-b:latest
+  site-artist-akon:latest
 
 echo "✅ Deployment complete!"
 echo "📍 Eminem site: http://localhost:8080"
-echo "📍 Artist B site: http://localhost:8081"
+echo "📍 Artist Akon site: http://localhost:8081"
 
 docker ps
 ```
@@ -248,7 +248,7 @@ sudo iptables -A INPUT -p tcp --dport 8081 -j ACCEPT
 
 ### Watch container resource usage
 ```bash
-docker stats eminem-site artist-b-site
+docker stats eminem-site artist-akon-site
 ```
 
 ### Follow logs in real-time

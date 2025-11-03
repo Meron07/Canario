@@ -29,14 +29,14 @@ build-eminem:
   only:
     - main
 
-build-artist-b:
+build-artist-akon:
   stage: build
   tags:
     - prod
   script:
-    - echo "Checking Artist B site Dockerfile..."
-    - test -f site-artist-b/Dockerfile && echo "Dockerfile found" || exit 1
-    - test -f site-artist-b/public/index.html && echo "HTML found" || exit 1
+    - echo "Checking Artist Akon site Dockerfile..."
+    - test -f site-artist-akon/Dockerfile && echo "Dockerfile found" || exit 1
+    - test -f site-artist-akon/public/index.html && echo "HTML found" || exit 1
   only:
     - main
 
@@ -59,11 +59,11 @@ deploy-production:
     - echo "2. cd ~/canario"
     - echo "3. git pull origin main"
     - echo "4. sudo docker build -t site-eminem:latest ./site-eminem"
-    - echo "5. sudo docker build -t site-artist-b:latest ./site-artist-b"
-    - echo "6. sudo docker stop eminem-site artist-b-site || true"
-    - echo "7. sudo docker rm eminem-site artist-b-site || true"
+    - echo "5. sudo docker build -t site-artist-akon:latest ./site-artist-akon"
+    - echo "6. sudo docker stop eminem-site artist-akon-site || true"
+    - echo "7. sudo docker rm eminem-site artist-akon-site || true"
     - echo "8. sudo docker run -d --name eminem-site -p 8080:80 site-eminem:latest"
-    - echo "9. sudo docker run -d --name artist-b-site -p 8081:80 site-artist-b:latest"
+    - echo "9. sudo docker run -d --name artist-akon-site -p 8081:80 site-artist-akon:latest"
   when: manual
   only:
     - main

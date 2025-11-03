@@ -20,12 +20,12 @@ This document presents a comprehensive technical solution for Project Canario th
 
 ### Container-Based Architecture
 ```
-┌─────────────────┐    ┌─────────────────┐
-│  site-eminem    │    │  site-artist-b  │
-│  Port: 8080     │    │  Port: 8081     │
-│  Docker         │    │  Docker         │
-└─────────────────┘    └─────────────────┘
-         │                       │
+┌─────────────────┐    ┌──────────────────┐
+│  site-eminem    │    │  site-artist-    │
+│  Port: 8080     │    │  akon            │
+│  Docker         │    │  Port: 8081      │
+└─────────────────┘    │  Docker          │
+         │             └──────────────────┘
          └───────────┬───────────┘
                      │
          ┌─────────────────┐
@@ -73,7 +73,7 @@ Developer Push → GitLab → Build → Test → Security → Deploy
 
 ### ✅ Two Customer Websites
 - **site-eminem**: Eminem's official site with tour announcements
-- **site-artist-b**: Template site for additional artists
+- **site-artist-akon**: Akon's official artist page with featured content
 - Both containerized with Docker and served on separate ports
 
 ### ✅ GitLab CI/CD Pipeline
