@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eminem - Official Site</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --accent-color: #ff6b6b;
+            --banner-bg: #f8f9fa;
+        }
+        
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #ffffff;
+            --accent-color: #ff8080;
+            --banner-bg: #2d2d2d;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin: 0;
+            color: var(--accent-color);
+        }
+        
+        .tour-banner {
+            background-color: var(--banner-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .tour-banner.hidden {
+            display: none;
+        }
+        
+        .feature-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .content {
+            padding: 40px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="feature-indicator" id="featureIndicator">Loading flags...</div>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">Dark</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>EMINEM</h1>
+            <p>The Real Slim Shady</p>
+        </div>
+        
+        <div class="tour-banner" id="tourBanner">
+            <h2> WORLD TOUR 2025 ANNOUNCED! </h2>
+            <p>Get ready for the most anticipated tour of the year. Dates and cities coming soon!</p>
+        </div>
+        
+        <div class="content">
+            <h2>Welcome to the Official Eminem Site</h2>
+            <p>Stay tuned for the latest updates, music releases, and tour information.</p>
+            
+            <div id="newLayoutContent" style="display: none;">
+                <h3>Latest Releases</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px;">
+                    <div style="background: var(--banner-bg); padding: 20px; border-radius: 8px;">
+                        <h4>Album 1</h4>
+                        <p>Latest tracks from the studio</p>
+                    </div>
+                    <div style="background: var(--banner-bg); padding: 20px; border-radius: 8px;">
+                        <h4>Album 2</h4>
+                        <p>Classic hits remastered</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Feature flags loaded from environment variables (set by Docker container)
+        const featureFlags = {
+            darkMode: window.FEATURE_DARK_MODE === 'true',
+            tourAnnouncement: window.FEATURE_TOUR_ANNOUNCEMENT !== 'false',
+            newLayout: window.FEATURE_NEW_LAYOUT === 'true'
+        };
+        
+        // Apply feature flags
+        function applyFeatureFlags() {
+            const indicator = document.getElementById('featureIndicator');
+            const activeFlags = Object.keys(featureFlags).filter(flag => featureFlags[flag]);
+            indicator.textContent = `Flags: ${activeFlags.join(', ') || 'none'}`;
+            
+            // Tour announcement flag
+            if (!featureFlags.tourAnnouncement) {
+                document.getElementById('tourBanner').classList.add('hidden');
+            }
+            
+            // New layout flag
+            if (featureFlags.newLayout) {
+                document.getElementById('newLayoutContent').style.display = 'block';
+            }
+            
+            // Dark mode flag - set initial state
+            if (featureFlags.darkMode) {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('themeToggle').textContent = 'Light';
+            }
+        }
+        
+        // Theme toggle function
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            if (featureFlags.darkMode || currentTheme === 'dark') {
+                document.body.setAttribute('data-theme', newTheme);
+                document.getElementById('themeToggle').textContent = newTheme === 'dark' ? 'Light' : 'Dark';
+            } else {
+                alert('Dark mode feature is currently disabled');
+            }
+        }
+        
+        // Initialize
+        applyFeatureFlags();
+        
+        // Reload flags every 30 seconds to catch updates
+        setInterval(() => {
+            fetch('/api/flags')
+                .then(response => response.json())
+                .then(data => {
+                    Object.assign(featureFlags, data);
+                    applyFeatureFlags();
+                })
+                .catch(() => {
+                    // Fallback to environment variables if API not available
+                    console.log('Using environment-based feature flags');
+                });
+        }, 30000);
+    </script>
+</body>
+</html>

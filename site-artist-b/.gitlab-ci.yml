@@ -1,0 +1,17 @@
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  script:
+    - docker build -t site-artist-b .
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying site-artist-b"
+  only:
+    - main
