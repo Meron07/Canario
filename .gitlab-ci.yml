@@ -2,6 +2,8 @@
 
 variables:
   DOCKER_DRIVER: overlay2
+  EMINEM_IMAGE: site-eminem:test
+  AKON_IMAGE: site-artist-akon:test
 
 stages:
   - validate
@@ -12,58 +14,100 @@ stages:
 validate:
   stage: validate
   tags:
+    - docker
     - prod
   script:
-    - echo "Validating project..."
+    - echo "Validating project structure..."
+    - test -f site-eminem/Dockerfile && echo "✓ Eminem Dockerfile found"
+    - test -f site-eminem/public/index.html && echo "✓ Eminem HTML found"
+    - test -f site-artist-akon/Dockerfile && echo "✓ Akon Dockerfile found"
+    - test -f site-artist-akon/public/index.html && echo "✓ Akon HTML found"
+    - echo "✓ Validation complete"
   only:
     - main
 
 build-eminem:
   stage: build
   tags:
+    - docker
     - prod
   script:
-    - echo "Checking Eminem site Dockerfile..."
-    - test -f site-eminem/Dockerfile && echo "Dockerfile found" || exit 1
-    - test -f site-eminem/public/index.html && echo "HTML found" || exit 1
+    - echo "Building Eminem site Docker image..."
+    - docker build -t $EMINEM_IMAGE ./site-eminem
+    - echo "✓ Eminem image built successfully"
   only:
     - main
 
 build-artist-akon:
   stage: build
   tags:
+    - docker
     - prod
   script:
-    - echo "Checking Artist Akon site Dockerfile..."
-    - test -f site-artist-akon/Dockerfile && echo "Dockerfile found" || exit 1
-    - test -f site-artist-akon/public/index.html && echo "HTML found" || exit 1
+    - echo "Building Artist Akon site Docker image..."
+    - docker build -t $AKON_IMAGE ./site-artist-akon
+    - echo "✓ Akon image built successfully"
   only:
     - main
 
-test-sites:
+test-eminem:
   stage: test
   tags:
+    - docker
     - prod
   script:
-    - echo "Testing sites..."
+    - echo "Testing Eminem site..."
+    - docker run -d --name eminem-test -p 8082:80 $EMINEM_IMAGE
+    - sleep 5
+    - docker exec eminem-test curl -f http://localhost:80 || exit 1
+    - echo "✓ Eminem site responding"
+    - docker stop eminem-test
+    - docker rm eminem-test
+    - echo "✓ Test complete"
   only:
     - main
+  dependencies:
+    - build-eminem
+
+test-artist-akon:
+  stage: test
+  tags:
+    - docker
+    - prod
+  script:
+    - echo "Testing Artist Akon site..."
+    - docker run -d --name akon-test -p 8083:80 $AKON_IMAGE
+    - sleep 5
+    - docker exec akon-test curl -f http://localhost:80 || exit 1
+    - echo "✓ Akon site responding"
+    - docker stop akon-test
+    - docker rm akon-test
+    - echo "✓ Test complete"
+  only:
+    - main
+  dependencies:
+    - build-artist-akon
 
 deploy-production:
   stage: deploy-production
   tags:
+    - docker
     - prod
   script:
-    - echo "Production deployment instructions:"
-    - echo "1. SSH to Ubuntu server"
-    - echo "2. cd ~/canario"
-    - echo "3. git pull origin main"
-    - echo "4. sudo docker build -t site-eminem:latest ./site-eminem"
-    - echo "5. sudo docker build -t site-artist-akon:latest ./site-artist-akon"
-    - echo "6. sudo docker stop eminem-site artist-akon-site || true"
-    - echo "7. sudo docker rm eminem-site artist-akon-site || true"
-    - echo "8. sudo docker run -d --name eminem-site -p 8080:80 site-eminem:latest"
-    - echo "9. sudo docker run -d --name artist-akon-site -p 8081:80 site-artist-akon:latest"
+    - echo "Deploying to production..."
+    - docker tag $EMINEM_IMAGE site-eminem:latest
+    - docker tag $AKON_IMAGE site-artist-akon:latest
+    - docker stop eminem-site || true
+    - docker rm eminem-site || true
+    - docker stop artist-akon-site || true
+    - docker rm artist-akon-site || true
+    - docker run -d --name eminem-site --restart=unless-stopped -p 8080:80 site-eminem:latest
+    - docker run -d --name artist-akon-site --restart=unless-stopped -p 8081:80 site-artist-akon:latest
+    - docker ps | grep -E 'eminem-site|artist-akon-site'
+    - echo "✓ Production deployment complete"
   when: manual
   only:
     - main
+  dependencies:
+    - test-eminem
+    - test-artist-akon
