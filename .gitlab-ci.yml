@@ -66,6 +66,8 @@ test-eminem:
     - docker:dind
   script:
     - echo "Testing Eminem site..."
+    - docker stop eminem-test 2>/dev/null || true
+    - docker rm eminem-test 2>/dev/null || true
     - apk add --no-cache curl
     - docker run -d --name eminem-test -p 8082:80 $EMINEM_IMAGE
     - sleep 10
@@ -90,6 +92,8 @@ test-artist-akon:
     - docker:dind
   script:
     - echo "Testing Artist Akon site..."
+    - docker stop akon-test 2>/dev/null || true
+    - docker rm akon-test 2>/dev/null || true
     - apk add --no-cache curl
     - docker run -d --name akon-test -p 8083:80 $AKON_IMAGE
     - sleep 10
