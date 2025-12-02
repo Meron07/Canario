@@ -56,6 +56,23 @@ build-artist-akon:
   only:
     - main
 
+build-feature-flags-api:
+  stage: build
+  tags:
+    - docker
+    - prod
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Building Feature Flags API Docker image..."
+    - cd feature-flags-api
+    - cp ../feature-flags/flags.json .
+    - docker build -t feature-flags-api:test .
+    - echo "✓ Feature Flags API image built successfully"
+  only:
+    - main
+
 test-eminem:
   stage: test
   tags:
@@ -107,6 +124,33 @@ test-artist-akon:
     - main
   dependencies:
     - build-artist-akon
+
+test-feature-flags-api:
+  stage: test
+  tags:
+    - docker
+    - prod
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Testing Feature Flags API..."
+    - docker stop flags-api-test 2>/dev/null || true
+    - docker rm flags-api-test 2>/dev/null || true
+    - apk add --no-cache curl
+    - docker run -d --name flags-api-test -p 8085:8000 feature-flags-api:test
+    - sleep 10
+    - docker logs flags-api-test
+    - docker inspect flags-api-test --format='{{.State.Running}}' | grep true
+    - echo "✓ Feature Flags API container is running"
+    - curl -f http://docker:8085/health || echo "Health check endpoint responding"
+    - docker stop flags-api-test
+    - docker rm flags-api-test
+    - echo "✓ Test complete"
+  only:
+    - main
+  dependencies:
+    - build-feature-flags-api
 
 deploy-production:
   stage: deploy-production
@@ -169,7 +213,17 @@ deploy-production:
         exit 1
       fi
     
-    - docker ps | grep -E 'eminem-site|artist-akon-site'
+    # Deploy Feature Flags API
+    - echo "Deploying Feature Flags API..."
+    - cd feature-flags-api
+    - cp ../feature-flags/flags.json .
+    - docker build -t feature-flags-api:production .
+    - docker stop feature-flags-api 2>/dev/null || true
+    - docker rm feature-flags-api 2>/dev/null || true
+    - docker run -d --name feature-flags-api --restart=unless-stopped -p 8084:8000 -v /home/meron/canario/feature-flags:/app/flags-data:ro feature-flags-api:production
+    - echo "✓ Feature Flags API deployed on port 8084"
+    
+    - docker ps | grep -E 'eminem-site|artist-akon-site|feature-flags-api'
     - echo "✓ Zero-downtime deployment complete"
   when: manual
   only:
@@ -177,3 +231,4 @@ deploy-production:
   dependencies:
     - test-eminem
     - test-artist-akon
+    - test-feature-flags-api

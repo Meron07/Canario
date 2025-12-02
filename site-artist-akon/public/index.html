@@ -142,27 +142,48 @@
     </div>
 
     <script>
-        // Feature flags loaded from environment variables (set by Docker container)
-        const featureFlags = {
-            darkMode: window.FEATURE_DARKMODE === 'true',
-            featuredContent: window.FEATURE_FEATUREDCONTENT !== 'false'
+        // Feature flags - will be loaded from API
+        let featureFlags = {
+            darkMode: {enabled: false},
+            featuredContent: {enabled: true}
         };
+        
+        // Load feature flags from API
+        async function loadFeatureFlags() {
+            try {
+                const response = await fetch('http://10.196.244.223:8084/api/flags/artist-akon');
+                if (response.ok) {
+                    featureFlags = await response.json();
+                    console.log('Feature flags loaded from API:', featureFlags);
+                } else {
+                    console.warn('Failed to load feature flags, using defaults');
+                }
+            } catch (error) {
+                console.warn('Feature flags API not available, using defaults:', error);
+            }
+            applyFeatureFlags();
+        }
         
         // Apply feature flags
         function applyFeatureFlags() {
             const indicator = document.getElementById('featureIndicator');
-            const activeFlags = Object.keys(featureFlags).filter(flag => featureFlags[flag]);
+            const activeFlags = Object.keys(featureFlags).filter(flag => featureFlags[flag].enabled);
             indicator.textContent = `Flags: ${activeFlags.join(', ') || 'none'}`;
             
             // Featured content flag
-            if (!featureFlags.featuredContent) {
+            if (!featureFlags.featuredContent.enabled) {
                 document.getElementById('featuredContent').classList.add('hidden');
+            } else {
+                document.getElementById('featuredContent').classList.remove('hidden');
             }
             
             // Dark mode flag - set initial state
-            if (featureFlags.darkMode) {
+            if (featureFlags.darkMode.enabled) {
                 document.body.setAttribute('data-theme', 'dark');
                 document.getElementById('themeToggle').textContent = 'Light';
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                document.getElementById('themeToggle').textContent = 'Dark';
             }
         }
         
@@ -171,30 +192,19 @@
             const currentTheme = document.body.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             
-            if (featureFlags.darkMode || currentTheme === 'dark') {
+            if (featureFlags.darkMode.enabled || currentTheme === 'dark') {
                 document.body.setAttribute('data-theme', newTheme);
                 document.getElementById('themeToggle').textContent = newTheme === 'dark' ? 'Light' : 'Dark';
             } else {
-                alert('Dark mode feature is currently disabled');
+                alert('Dark mode feature is currently disabled via feature flags');
             }
         }
         
-        // Initialize
-        applyFeatureFlags();
+        // Initialize - load flags from API
+        loadFeatureFlags();
         
-        // Reload flags every 30 seconds to catch updates
-        setInterval(() => {
-            fetch('/api/flags')
-                .then(response => response.json())
-                .then(data => {
-                    Object.assign(featureFlags, data);
-                    applyFeatureFlags();
-                })
-                .catch(() => {
-                    // Fallback to environment variables if API not available
-                    console.log('Using environment-based feature flags');
-                });
-        }, 30000);
+        // Reload flags every 10 seconds to catch updates
+        setInterval(loadFeatureFlags, 10000);
     </script>
 </body>
 </html>
