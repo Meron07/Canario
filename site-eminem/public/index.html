@@ -133,7 +133,7 @@
         // Load feature flags from API
         async function loadFeatureFlags() {
             try {
-                const response = await fetch('http://10.196.244.223:8084/api/flags/eminem');
+                const response = await fetch('http://10.196.244.223:8085/api/flags/eminem');
                 if (response.ok) {
                     featureFlags = await response.json();
                     console.log('Feature flags loaded from API:', featureFlags);

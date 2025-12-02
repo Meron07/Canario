@@ -151,7 +151,7 @@
         // Load feature flags from API
         async function loadFeatureFlags() {
             try {
-                const response = await fetch('http://10.196.244.223:8084/api/flags/artist-akon');
+                const response = await fetch('http://10.196.244.223:8085/api/flags/artist-akon');
                 if (response.ok) {
                     featureFlags = await response.json();
                     console.log('Feature flags loaded from API:', featureFlags);
