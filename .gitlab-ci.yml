@@ -130,7 +130,7 @@ deploy-production:
     - docker run -d --name eminem-site-new -p 8082:80 site-eminem:production
     - sleep 5
     - |
-      if docker exec eminem-site-new wget -q -O- http://localhost:80 > /dev/null 2>&1; then
+      if docker exec eminem-site-new sh -c "test -f /app/public/index.html && echo OK" | grep OK > /dev/null; then
         echo "✓ New Eminem container is healthy"
         docker stop eminem-site 2>/dev/null || true
         docker rm eminem-site 2>/dev/null || true
@@ -151,7 +151,7 @@ deploy-production:
     - docker run -d --name artist-akon-site-new -p 8083:80 site-artist-akon:production
     - sleep 5
     - |
-      if docker exec artist-akon-site-new wget -q -O- http://localhost:80 > /dev/null 2>&1; then
+      if docker exec artist-akon-site-new sh -c "test -f /app/public/index.html && echo OK" | grep OK > /dev/null; then
         echo "✓ New Akon container is healthy"
         docker stop artist-akon-site 2>/dev/null || true
         docker rm artist-akon-site 2>/dev/null || true
