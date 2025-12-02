@@ -192,12 +192,8 @@
             const currentTheme = document.body.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             
-            if (featureFlags.darkMode.enabled || currentTheme === 'dark') {
-                document.body.setAttribute('data-theme', newTheme);
-                document.getElementById('themeToggle').textContent = newTheme === 'dark' ? 'Light' : 'Dark';
-            } else {
-                alert('Dark mode feature is currently disabled via feature flags');
-            }
+            document.body.setAttribute('data-theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? 'Light' : 'Dark';
         }
         
         // Initialize - load flags from API
