@@ -220,8 +220,8 @@ deploy-production:
     - docker build -t feature-flags-api:production .
     - docker stop feature-flags-api 2>/dev/null || true
     - docker rm feature-flags-api 2>/dev/null || true
-    - docker run -d --name feature-flags-api --restart=unless-stopped -p 8084:8000 -v /home/meron/canario/feature-flags:/app/flags-data:ro feature-flags-api:production
-    - echo "✓ Feature Flags API deployed on port 8084"
+    - docker run -d --name feature-flags-api --restart=unless-stopped -p 8085:8000 -v /home/meron/canario/feature-flags:/app/flags-data:ro feature-flags-api:production
+    - echo "✓ Feature Flags API deployed on port 8085"
     
     - docker ps | grep -E 'eminem-site|artist-akon-site|feature-flags-api'
     - echo "✓ Zero-downtime deployment complete"
