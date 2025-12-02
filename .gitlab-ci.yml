@@ -113,30 +113,22 @@ deploy-production:
   tags:
     - docker
     - prod
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache openssh-client git bash
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | base64 -d > /tmp/ssh_key
-    - chmod 600 /tmp/ssh_key
-    - ssh-add /tmp/ssh_key
-    - rm /tmp/ssh_key
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
   script:
-    - echo "Deploying to production server $DEPLOY_HOST..."
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "cd /home/meron/canario && git pull origin main"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "cd /home/meron/canario && docker build -t site-eminem:latest ./site-eminem"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "cd /home/meron/canario && docker build -t site-artist-akon:latest ./site-artist-akon"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker stop eminem-site || true"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker rm eminem-site || true"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker stop artist-akon-site || true"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker rm artist-akon-site || true"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker run -d --name eminem-site --restart=unless-stopped -p 8080:80 site-eminem:latest"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker run -d --name artist-akon-site --restart=unless-stopped -p 8081:80 site-artist-akon:latest"
-    - ssh $DEPLOY_USER@$DEPLOY_HOST "docker ps | grep -E 'eminem-site|artist-akon-site'"
+    - echo "Deploying to production on local host..."
+    - docker build -t site-eminem:production ./site-eminem
+    - docker build -t site-artist-akon:production ./site-artist-akon
+    - docker stop eminem-site || true
+    - docker rm eminem-site || true
+    - docker stop artist-akon-site || true
+    - docker rm artist-akon-site || true
+    - docker run -d --name eminem-site --restart=unless-stopped -p 8080:80 site-eminem:production
+    - docker run -d --name artist-akon-site --restart=unless-stopped -p 8081:80 site-artist-akon:production
+    - docker ps | grep -E 'eminem-site|artist-akon-site'
     - echo "✓ Production deployment complete"
   when: manual
   only:
