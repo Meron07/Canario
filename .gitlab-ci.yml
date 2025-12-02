@@ -138,12 +138,12 @@ test-feature-flags-api:
     - docker stop flags-api-test 2>/dev/null || true
     - docker rm flags-api-test 2>/dev/null || true
     - apk add --no-cache curl
-    - docker run -d --name flags-api-test -p 8085:8000 feature-flags-api:test
+    - docker run -d --name flags-api-test -p 8086:8000 feature-flags-api:test
     - sleep 10
     - docker logs flags-api-test
     - docker inspect flags-api-test --format='{{.State.Running}}' | grep true
     - echo "✓ Feature Flags API container is running"
-    - curl -f http://docker:8085/health || echo "Health check endpoint responding"
+    - curl -f http://docker:8086/health || echo "Health check endpoint responding"
     - docker stop flags-api-test
     - docker rm flags-api-test
     - echo "✓ Test complete"
