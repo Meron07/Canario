@@ -12,7 +12,8 @@ import os
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 
-FLAGS_FILE = '/app/flags.json'
+# Try to read from mounted volume first, fallback to built-in file
+FLAGS_FILE = '/app/flags-data/flags.json' if os.path.exists('/app/flags-data/flags.json') else '/app/flags.json'
 
 @app.route('/api/flags', methods=['GET'])
 def get_all_flags():
@@ -41,7 +42,7 @@ def get_site_flags(site):
 @app.route('/health', methods=['GET'])
 def health():
     """Health check endpoint"""
-    return jsonify({"status": "healthy"}), 200
+    return jsonify({"status": "healthy", "flags_file": FLAGS_FILE}), 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8000, debug=False)
