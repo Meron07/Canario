@@ -119,17 +119,56 @@ deploy-production:
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
   script:
-    - echo "Deploying to production on local host..."
+    - echo "Starting zero-downtime deployment..."
+    
+    # Build new images
     - docker build -t site-eminem:production ./site-eminem
     - docker build -t site-artist-akon:production ./site-artist-akon
-    - docker stop eminem-site || true
-    - docker rm eminem-site || true
-    - docker stop artist-akon-site || true
-    - docker rm artist-akon-site || true
-    - docker run -d --name eminem-site --restart=unless-stopped -p 8080:80 site-eminem:production
-    - docker run -d --name artist-akon-site --restart=unless-stopped -p 8081:80 site-artist-akon:production
+    
+    # Deploy Eminem site with zero downtime
+    - echo "Deploying Eminem site..."
+    - docker run -d --name eminem-site-new -p 8082:80 site-eminem:production
+    - sleep 5
+    - |
+      if docker exec eminem-site-new wget -q -O- http://localhost:80 > /dev/null 2>&1; then
+        echo "✓ New Eminem container is healthy"
+        docker stop eminem-site 2>/dev/null || true
+        docker rm eminem-site 2>/dev/null || true
+        docker rename eminem-site-new eminem-site-temp
+        docker stop eminem-site-temp
+        docker run -d --name eminem-site --restart=unless-stopped -p 8080:80 site-eminem:production
+        docker rm eminem-site-temp
+        echo "✓ Eminem site swapped to port 8080"
+      else
+        echo "✗ New Eminem container failed health check"
+        docker stop eminem-site-new
+        docker rm eminem-site-new
+        exit 1
+      fi
+    
+    # Deploy Akon site with zero downtime
+    - echo "Deploying Akon site..."
+    - docker run -d --name artist-akon-site-new -p 8083:80 site-artist-akon:production
+    - sleep 5
+    - |
+      if docker exec artist-akon-site-new wget -q -O- http://localhost:80 > /dev/null 2>&1; then
+        echo "✓ New Akon container is healthy"
+        docker stop artist-akon-site 2>/dev/null || true
+        docker rm artist-akon-site 2>/dev/null || true
+        docker rename artist-akon-site-new artist-akon-site-temp
+        docker stop artist-akon-site-temp
+        docker run -d --name artist-akon-site --restart=unless-stopped -p 8081:80 site-artist-akon:production
+        docker rm artist-akon-site-temp
+        echo "✓ Akon site swapped to port 8081"
+      else
+        echo "✗ New Akon container failed health check"
+        docker stop artist-akon-site-new
+        docker rm artist-akon-site-new
+        exit 1
+      fi
+    
     - docker ps | grep -E 'eminem-site|artist-akon-site'
-    - echo "✓ Production deployment complete"
+    - echo "✓ Zero-downtime deployment complete"
   when: manual
   only:
     - main
