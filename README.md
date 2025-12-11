@@ -1,93 +1,286 @@
 # Canario
 
+**A modern multi-tenant SaaS platform demonstrating enterprise-grade DevOps practices with zero-downtime deployments and dynamic feature management.**
 
+## Overview
 
-## Getting started
+Canario is a containerized web application platform that showcases modern DevOps methodologies including continuous integration/continuous deployment (CI/CD), feature flag management, and blue-green deployment strategies. The platform hosts multiple artist websites with independently deployable services.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Key Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Zero-Downtime Deployments**: Blue-green deployment strategy ensuring continuous availability during updates
+- **Dynamic Feature Flags**: Runtime feature toggling without code redeployment via centralized API
+- **Containerized Architecture**: Docker-based microservices for consistent environments across development and production
+- **Automated CI/CD Pipeline**: GitLab CI/CD with automated testing, building, and deployment stages
+- **Multi-Tenant Platform**: Isolated services for multiple artist websites (Eminem, Akon)
+- **Health Monitoring**: Automated health checks ensuring service reliability
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Architecture
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.cs.oslomet.no/s354594/canario.git
-git branch -M main
-git push -uf origin main
+┌─────────────────────────────────────────────────────────┐
+│                    GitLab CI/CD                         │
+│  (Validate → Build → Test → Deploy)                     │
+└─────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────────────────────────────────────┐
+│                  Docker Network                         │
+│                                                         │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐ │
+│  │  Eminem Site │  │  Akon Site   │  │ Feature Flags│ │
+│  │   (Port 8080)│  │  (Port 8081) │  │  API (8085)  │ │
+│  └──────────────┘  └──────────────┘  └──────────────┘ │
+│         │                  │                  │        │
+│         └──────────────────┴──────────────────┘        │
+│              Shared Feature Flags (flags.json)         │
+└─────────────────────────────────────────────────────────┘
 ```
 
-## Integrate with your tools
+## Technology Stack
 
-- [ ] [Set up project integrations](https://gitlab.cs.oslomet.no/s354594/canario/-/settings/integrations)
+- **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
+- **Backend**: Python Flask (Feature Flags API)
+- **Containerization**: Docker, Docker Compose
+- **CI/CD**: GitLab CI/CD
+- **Web Server**: Nginx
+- **Automation**: PowerShell, Bash
 
-## Collaborate with your team
+## Quick Start
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Prerequisites
 
-## Test and Deploy
+- Docker 20.10+
+- GitLab Runner (for CI/CD)
+- Git
+- Ubuntu Server 20.04+ or Windows 10/11 with WSL2
 
-Use the built-in continuous integration in GitLab.
+### Installation
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+1. **Clone the repository**
+   ```bash
+   git clone https://gitlab.cs.oslomet.no/s354594/canario.git
+   cd canario
+   ```
 
-***
+2. **Create Docker network**
+   ```bash
+   docker network create canario-network
+   ```
 
-# Editing this README
+3. **Build and deploy services**
+   ```bash
+   # Build all images
+   docker build -t site-eminem:latest ./site-eminem
+   docker build -t site-artist-akon:latest ./site-artist-akon
+   docker build -t feature-flags-api:latest ./feature-flags-api
+   
+   # Start services
+   docker run -d --name eminem-site-production --network canario-network -p 8080:80 site-eminem:latest
+   docker run -d --name akon-site-production --network canario-network -p 8081:80 site-artist-akon:latest
+   docker run -d --name feature-flags-api --network canario-network -p 8085:5000 \
+     -v $(pwd)/feature-flags:/app/flags feature-flags-api:latest
+   ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+4. **Access the applications**
+   - Eminem Site: http://localhost:8080
+   - Akon Site: http://localhost:8081
+   - Feature Flags API: http://localhost:8085/api/flags
 
-## Suggestions for a good README
+## Feature Management
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### View Current Feature Flags
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+curl http://localhost:8085/api/flags/eminem
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Update Feature Flags
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Edit `feature-flags/flags.json` and changes will be reflected within 10 seconds without redeployment:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```json
+{
+  "eminem": {
+    "darkMode": {
+      "enabled": true,
+      "description": "Enable dark theme",
+      "lastUpdated": "2025-12-11T10:00:00Z"
+    }
+  }
+}
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## CI/CD Pipeline
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+The GitLab CI/CD pipeline consists of four stages:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+1. **Validate**: Configuration validation and linting
+2. **Build**: Parallel Docker image builds for all services
+3. **Test**: Automated functional testing on test ports
+4. **Deploy**: Manual trigger for production deployment with health checks
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Trigger Manual Deployment
+
+```bash
+# Via GitLab UI: CI/CD → Pipelines → Latest Pipeline → deploy-production → Play
+```
+
+## Deployment Tools
+
+### PowerShell Deployment Script
+
+```powershell
+# Deploy with zero downtime
+.\platform\release\canario-deploy.ps1 -Site eminem -Image site-eminem:latest -Port 8080
+
+# Update feature flag
+.\platform\release\canario-release.ps1 -Command flag -Site eminem -FlagName darkMode -Enabled true
+
+# Health check
+.\platform\release\canario-release.ps1 -Command health -Url http://localhost:8080
+
+# List deployments
+.\platform\release\canario-release.ps1 -Command list
+```
+
+### Bash Deployment Script
+
+```bash
+# Deploy with health checks
+./platform/release/canario-release.sh deploy eminem site-eminem:latest 8080
+
+# Swap containers (blue-green)
+./platform/release/swap_container.sh eminem-site site-eminem:latest 8080
+```
+
+## Project Structure
+
+```
+canario/
+├── .gitlab-ci.yml              # CI/CD pipeline configuration
+├── feature-flags/              # Feature flag configuration
+│   └── flags.json
+├── feature-flags-api/          # Feature flags REST API
+│   ├── app.py
+│   ├── Dockerfile
+│   └── requirements.txt
+├── site-eminem/                # Eminem artist website
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── public/
+│       └── index.html
+├── site-artist-akon/           # Akon artist website
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── public/
+│       └── index.html
+└── platform/release/           # Deployment automation scripts
+    ├── canario-deploy.ps1
+    ├── canario-release.ps1
+    └── canario-release.sh
+```
+
+## Development Workflow
+
+1. Create feature branch: `git checkout -b feature/new-feature`
+2. Make changes and commit: `git commit -m "Add new feature"`
+3. Push to GitLab: `git push origin feature/new-feature`
+4. Pipeline automatically runs: Validate → Build → Test
+5. Create merge request for review
+6. After merge to main, manually trigger production deployment
+
+## Testing
+
+### Run Tests Locally
+
+```bash
+# Build test images
+docker build -t site-eminem:test ./site-eminem
+docker build -t site-artist-akon:test ./site-artist-akon
+
+# Run containers on test ports
+docker run -d --name eminem-test -p 8082:80 site-eminem:test
+docker run -d --name akon-test -p 8083:80 site-artist-akon:test
+
+# Verify
+curl -f http://localhost:8082 && echo "Eminem site OK"
+curl -f http://localhost:8083 && echo "Akon site OK"
+```
+
+## Monitoring & Health Checks
+
+The platform includes automated health monitoring:
+
+```bash
+# Check service health
+curl -f http://localhost:8080 && echo "Service healthy"
+
+# View container logs
+docker logs eminem-site-production
+
+# Monitor in real-time
+docker logs -f feature-flags-api
+```
+
+## Troubleshooting
+
+### Container won't start
+
+```bash
+# Check container logs
+docker logs <container-name>
+
+# Inspect container
+docker inspect <container-name>
+
+# Verify network
+docker network inspect canario-network
+```
+
+### Feature flags not updating
+
+```bash
+# Restart feature flags API
+docker restart feature-flags-api
+
+# Verify JSON syntax
+python -m json.tool feature-flags/flags.json
+
+# Check API logs
+docker logs feature-flags-api
+```
+
+### Port conflicts
+
+```bash
+# Check port usage
+netstat -ano | findstr :8080  # Windows
+lsof -i :8080                 # Linux/Mac
+
+# Stop conflicting container
+docker stop <container-name>
+```
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+This is an academic project demonstrating DevOps concepts. For collaboration:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. Fork the repository
+2. Create a feature branch
+3. Implement changes with tests
+4. Submit merge request with detailed description
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is developed for educational purposes as part of DevOps coursework at OsloMet.
+
+## Authors
+
+- **Meron** - *Initial implementation* - [s354594@oslomet.no](mailto:s354594@oslomet.no)
+
+## Acknowledgments
+
+- OsloMet Faculty for DevOps course guidance
+- GitLab for CI/CD platform
+- Docker community for containerization best practices
