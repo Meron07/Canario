@@ -83,9 +83,9 @@ Canario is a containerized web application platform that showcases modern DevOps
    ```
 
 4. **Access the applications**
-   - Eminem Site: http://localhost:8080
-   - Akon Site: http://localhost:8081
-   - Feature Flags API: http://localhost:8085/api/flags
+   - Eminem Site: http://10.196.244.223:8080/
+   - Akon Site: http://10.196.244.223:8081/
+   - Feature Flags API: http://10.196.244.223:8085/api/flags
 
 ## Feature Management
 
