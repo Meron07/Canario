@@ -18,3 +18,4 @@ EXPOSE 8000
 
 # Run the application
 CMD ["python", "app.py"]
+

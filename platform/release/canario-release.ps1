@@ -43,10 +43,10 @@ function Write-Log {
     $logEntry = "[$timestamp] [$Level] $Message"
     
     switch ($Level) {
-        "SUCCESS" { Write-Host "✅ $Message" -ForegroundColor Green }
-        "ERROR" { Write-Host "❌ $Message" -ForegroundColor Red }
-        "WARNING" { Write-Host "⚠️  $Message" -ForegroundColor Yellow }
-        default { Write-Host "ℹ️  $Message" -ForegroundColor Blue }
+        "SUCCESS" { Write-Host "$Message" -ForegroundColor Green }
+        "ERROR" { Write-Host "$Message" -ForegroundColor Red }
+        "WARNING" { Write-Host "$Message" -ForegroundColor Yellow }
+        default { Write-Host "$Message" -ForegroundColor Blue }
     }
     
     Add-Content -Path $LOG_FILE -Value $logEntry
